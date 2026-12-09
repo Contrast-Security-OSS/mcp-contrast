@@ -165,7 +165,7 @@ gh release edit vX.Y.Z --notes-file <file containing the [X.Y.Z] section>
 ## Phase 10 — Announce
 
 Only after Phase 7 passed, never for a failed or abandoned release: draft a Slack
-post for `#aiml-team` from the stamped changelog section plus the GitHub Release
+post for `#release_communication` from the stamped changelog section plus the GitHub Release
 link (which links onward to everything else). Show the human the draft and send it
 only on their approval.
 
