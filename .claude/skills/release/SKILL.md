@@ -165,15 +165,18 @@ gh release edit vX.Y.Z --notes-file <file containing the [X.Y.Z] section>
 ## Phase 10 — Announce
 
 Only after Phase 7 passed, never for a failed or abandoned release: draft a Slack
-post for `#release_communication` from the stamped changelog section plus the GitHub Release
-link (which links onward to everything else). Show the human the draft and send it
-only on their approval.
+post for `#release_communication` from the stamped changelog section plus the GitHub
+Release link (which links onward to everything else). This channel reaches product and
+support, so the post goes out only with the human's explicit approval. Show the draft
+with AskUserQuestion offering three choices: post as drafted, edit then re-confirm, or
+skip the announcement. Skipping is a normal outcome, not a failure. Record it in the
+report.
 
 ## Report
 
 Close with the version, tag, GitHub Release URL, each verification result, any CI
 override recorded in Phase 1, the tickets and beads transitioned, and the Slack
-post status.
+post status (posted or skipped).
 
 ## Notes
 
