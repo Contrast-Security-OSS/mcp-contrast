@@ -17,7 +17,7 @@ See [REPO-CONTEXT.md](./REPO-CONTEXT.md) for domain definitions, architecture no
 
 ## Git Hooks
 
-**ABSOLUTE RULE: NEVER skip git hooks.** Do not use `--no-verify`, `--no-gpg-sign`, `SKIP_PUSH_GATE=1`, or any other mechanism to bypass pre-commit, pre-push, or any other git hook. No exceptions. No shortcuts. If a hook fails, fix the underlying problem. A skipped hook caused a CI build failure; this rule exists to prevent that from ever happening again. If you skip a hook, you have made an error.
+Never bypass a git hook (`--no-verify`, `--no-gpg-sign`, `SKIP_PUSH_GATE=1`, or any other mechanism). If a hook fails, fix the underlying problem. A skipped hook once let a CI build failure through.
 
 ## Uncommitted Changes
 
@@ -119,7 +119,7 @@ The gate fails closed. A changed file absent from the JaCoCo report fails unless
 
 ### Core Components
 
-**Main Application**: `McpContrastApplication.java` - Spring Boot application that discovers and registers MCP tools via component scanning.
+**Main Application**: `McpContrastApplication.java` - Spring Boot application. Its `tools()` bean registers each MCP tool explicitly through `ToolCallbacks.from(...)`; component scanning alone does not expose a tool (see MCP_STANDARDS.md "Tool Registration").
 
 **Tool Layer (tool-per-class pattern)**: Each MCP tool is a standalone `@Service` class organized by domain:
 ```
@@ -288,7 +288,7 @@ When creating or modifying MCP tools:
 - **Style:** `SimplifyBooleanExpression`, `SimplifyBooleanReturn`
 - **Codebase conventions (regex):** ban `Collectors.toList()` (use `.toList()`), `mock(X.class)` (use `mock()` with explicit-type LHS for assignments; extract to a typed local variable when at argument position — `mock()` without the class arg won't compile there), `.size() > 0` (use `isEmpty()`), JUnit assertions in tests (use AssertJ), `Assumptions.assume*` (fail loudly), manual `Logger` fields (use `@Slf4j`)
 
-> ⛔ **PROHIBITED:** Modifying checkstyle rules, PMD rulesets, Spotless config, or any other linter/constraint config is **expressly forbidden** without explicit user permission. This includes adding entries to `checkstyle-suppressions.xml`, `pmd-baseline.txt`, or to the ArchUnit freeze store (`archunit-store`) — a suppression or baseline addition is relaxing a rule at a site, which is equally prohibited. When code fails a check, fix the code — never relax the rule.
+Do not modify checkstyle rules, PMD rulesets, Spotless config, or any other linter/constraint config without explicit user permission. This includes adding entries to `checkstyle-suppressions.xml`, `pmd-baseline.txt`, or to the ArchUnit freeze store (`archunit-store`) — a suppression or baseline addition is relaxing a rule at a site, which is equally prohibited. When code fails a check, fix the code — never relax the rule.
 
 **String Validation:**
 - `StringUtils.hasText()` or `isNotBlank()` over manual null/empty checks
@@ -307,7 +307,6 @@ When creating or modifying MCP tools:
 **Logging:**
 - `@Slf4j` annotation for logger injection
 - SLF4J fluent API: `log.atInfo().setMessage("msg").addKeyValue("key", val).log()`
-- Markers for categorization: `log.atInfo().addMarker(MCP_CONTRAST).log()`
 - Levels: DEBUG (diagnostics), INFO (business events), WARN (handled exceptions), ERROR (critical failures)
 
 **Null Handling:**
@@ -321,9 +320,9 @@ When creating or modifying MCP tools:
 - **Share contract text with tests:** Define exact descriptions, notices, errors, and other long contract text once in a production constant, then reference that constant from both production code and tests. Never duplicate or reconstruct the full text in test expectations.
 - Naming: `methodName_should_expectedBehavior_when_condition()` — body must verify the behavior the name promises. If assertions don't match the name, strengthen the assertions. Do **not** delete or weaken the name.
 - Example: `getVulnerability_should_return_data_when_valid_id()`
-- **Anonymous builders**: Use `AnonymousXxxBuilder` pattern for complex mocks (see `AnonymousApplicationBuilder.java`)
+- **Anonymous builders**: Use `AnonymousXxxBuilder` pattern for complex mocks (see `AnonymousLibraryExtendedBuilder.java`)
   - Provides valid defaults for all fields with lenient stubbing
-  - Tests only specify fields they care about: `AnonymousApplicationBuilder.validApp().withName("MyApp").build()`
+  - Tests only specify fields they care about: `AnonymousLibraryExtendedBuilder.validLibrary().withVersion("1.2.3").build()`
   - Avoids over-mocking anti-pattern and UnnecessaryStubbingException
 
 **Assertion quality (applies to every test):**
@@ -369,7 +368,7 @@ This codebase handles sensitive vulnerability data. The README contains critical
 
 ### Logging
 
-- Default log location: `/tmp/mcp-contrast.log`
+- Default log location: `${java.io.tmpdir}/mcp-contrast.log` (`/tmp` on Linux, `$TMPDIR` on macOS)
 - Debug logging: Add `--logging.level.root=DEBUG` to startup arguments
 - Console logging is minimal by design for MCP protocol compatibility
 
@@ -411,8 +410,8 @@ The bead and Jira lifecycle (starting work, branching, stacked branches, labels,
 
 ### Testing Requirements Before Moving to Review
 
-**CRITICAL: Before requesting review, you MUST:**
-1. **Write tests for ALL code changes** - No exceptions
+**Before requesting review:**
+1. **Write tests for all code changes**
 2. **Run local quality verification** - `make check` must pass with 0 failures (static analysis, unit tests, coverage, CRAP, and mutation testing)
 3. **Run complete verification** - `make verify` must pass; it is `check` plus integration tests and fails loudly without credentials
    - If credentials unavailable, run `make check` and confirm integration tests pass in release CI

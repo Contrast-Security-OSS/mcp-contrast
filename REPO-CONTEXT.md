@@ -35,7 +35,7 @@ docker run -e CONTRAST_HOST_NAME=<host> -e CONTRAST_API_KEY=<key> \
   -e CONTRAST_ORG_ID=<org> -i --rm mcp-contrast:latest -t stdio
 ```
 
-**Integration tests** require Contrast credentials in `.env.integration-test` (copy from `.env.integration-test.template`). They are skipped when credentials are absent.
+**Integration tests** require Contrast credentials in `.env.integration-test` (copy from `.env.integration-test.template`). Without credentials, `make verify` fails loudly and a bare `integrationTest` run skips them (ADR 0004).
 
 ## Planning checklist
 
