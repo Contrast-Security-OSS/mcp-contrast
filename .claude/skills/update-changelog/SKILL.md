@@ -53,10 +53,10 @@ when a human explicitly asks. Not part of routine feature development.
    (`git log -1 --format=%cs vX.Y.Z`). Do not scan further back than the newest
    heading. Versions at or below it are never touched.
 5. **Ask the human where the change lands.** Use the current Jira branch, or create a
-   new branch. A new branch needs a Jira ticket, either an existing one or a new AIML
-   Task with component `Contrast MCP Server`, and follows the repo convention
-   `AIML-<ticket>-<short-description>`. This choice also determines the diff range in
-   Step 2, so ask it now.
+   new branch. A new branch needs a Jira ticket, either an existing one or a new PL
+   Task with component `MCP Server` (created via the `jira-workflow` skill), and
+   follows the repo convention `PL-<ticket>-<short-description>`. This choice also
+   determines the diff range in Step 2, so ask it now.
 
 ## Step 2 — Determine the range
 
@@ -125,17 +125,17 @@ Wait for approval. Apply requested edits and re-present if the human asks for ch
 ## Step 6 — Land
 
 **Current-branch mode.** Edit CHANGELOG.md in place, commit on the current branch with
-the branch's Jira ID prefix, e.g. `AIML-1285 Update changelog for upcoming release`.
+the branch's Jira ID prefix, e.g. `PL-1285 Update changelog for upcoming release`.
 Do not push or open a PR. The change rides the branch's normal flow.
 
 **New-branch mode.** Keep the working tree untouched by using a throwaway worktree:
 
 ```bash
-git worktree add -b AIML-<ticket>-update-changelog /tmp/changelog-wt origin/main
+git worktree add -b PL-<ticket>-update-changelog /tmp/changelog-wt origin/main
 # edit CHANGELOG.md in the worktree, then
 git -C /tmp/changelog-wt add CHANGELOG.md
-git -C /tmp/changelog-wt commit -m "AIML-<ticket> Update changelog for upcoming release"
-git -C /tmp/changelog-wt push -u origin AIML-<ticket>-update-changelog
+git -C /tmp/changelog-wt commit -m "PL-<ticket> Update changelog for upcoming release"
+git -C /tmp/changelog-wt push -u origin PL-<ticket>-update-changelog
 git worktree remove /tmp/changelog-wt
 ```
 
@@ -166,7 +166,7 @@ STEP 1 — Enumerate everything in the range:
 - Run `git log --oneline --merges <RANGE>` to list merged PRs.
 - Also run without --merges to see direct commits.
 - For each merged PR, get its title/body with `gh pr view <N> --json title,body,labels`.
-  Identify the Jira ticket (AIML-xxx / ENTSEC-x etc.) and summarize what changed.
+  Identify the Jira ticket (PL-xxx, older AIML-xxx, ENTSEC-x etc.) and summarize what changed.
 
 STEP 2 — Classify each PR/change as one of:
   (a) USER-FACING (new tool, tool behavior/contract change, bug fix a user would

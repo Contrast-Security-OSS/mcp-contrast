@@ -78,7 +78,7 @@ This atomically sets the assignee and status to `in_progress`. Record the branch
 
 **Do the work.** Write tests for all code changes. `make check` must pass, and `make verify` (integration tests) must pass before review, see CLAUDE.md Testing Requirements.
 
-**Commit and push before closing.** A bead that produced code changes must not be closed until those changes are committed and pushed. This is non-negotiable.
+**Commit and push before closing.** A bead that produced code changes must not be closed until those changes are committed and pushed.
 
 **Open the PR.** After pushing, create the PR with `pr-tools:create-pr`. Non-stacked beads get a ready PR targeting `main`, apply `pr-created` and `in-review` to the bead and transition Jira to In Review (`4`). Stacked beads get a draft PR, apply `pr-created` only and keep Jira at In Progress.
 

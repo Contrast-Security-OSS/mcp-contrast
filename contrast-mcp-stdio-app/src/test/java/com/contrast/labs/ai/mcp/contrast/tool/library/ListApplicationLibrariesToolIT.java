@@ -227,10 +227,8 @@ class ListApplicationLibrariesToolIT
         .as("requires seeded libraries on app %s — see INTEGRATION_TESTS.md", testData.appName)
         .isNotEmpty();
 
-    // classesUsed ∈ [0, classCount] for every library. A value above classCount would indicate
-    // either a deserialization mix-up between the two fields or an API contract regression.
     assertThat(result.items())
-        .as("every library must report classesUsed within [0, classCount]")
+        .as("library class counts and usage must be nonnegative")
         .allSatisfy(
             lib -> {
               assertThat(lib.getClassCount())
@@ -239,9 +237,13 @@ class ListApplicationLibrariesToolIT
               assertThat(lib.getClassesUsed())
                   .as("%s.classesUsed", lib.getFilename())
                   .isNotNegative();
-              assertThat(lib.getClassesUsed())
-                  .as("%s.classesUsed must not exceed classCount", lib.getFilename())
-                  .isLessThanOrEqualTo(lib.getClassCount());
+              // TeamServer tracks runtime usage separately from library metadata, so it can
+              // report observed classes even when the total is zero (PL-1680).
+              if (lib.getClassCount() > 0) {
+                assertThat(lib.getClassesUsed())
+                    .as("%s.classesUsed must not exceed classCount", lib.getFilename())
+                    .isLessThanOrEqualTo(lib.getClassCount());
+              }
             });
   }
 
