@@ -212,7 +212,7 @@ jobs:
 
       - name: Set up JFrog CLI
         id: setup-jfrog-cli
-        uses: step-security/setup-jfrog-cli@9d5fe0e81fc593a6c0c39bf83ad9a7b45587eed0 # v5.3.1
+        uses: step-security/setup-jfrog-cli@453e4a43a6e023dbc5733d425c652429c529bcd4 # v5.3.5
         env:
           JF_URL: ${{ vars.CONTRAST_JFROG_URL }}
         with:
