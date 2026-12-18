@@ -336,7 +336,7 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        uses: step-security/action-gh-release@44319d37c8b7966bf07f89f0cbf63408141446df # v3.0.3
+        uses: step-security/action-gh-release@0d477afe18289937f4ac480efd014aac0c3fadb8 # v3.0.5
         with:
           tag_name: ${{ steps.versions.outputs.tag }}
           name: Release ${{ steps.versions.outputs.tag }}
