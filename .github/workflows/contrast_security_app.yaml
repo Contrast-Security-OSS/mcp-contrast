@@ -12,6 +12,8 @@ on:
     types: [opened, synchronize, reopened]
     branches:
       - main
+permissions:
+  contents: read
 jobs:
   fingerprint_repo:
     if: ${{ github.actor != 'dependabot[bot]' }}
@@ -24,6 +26,8 @@ jobs:
 
       - name: Clone repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run Contrast SCA Fingerprint
         id: fingerprint
         uses: Contrast-Security-OSS/contrast-sca-action@97648769191162cb3b6d07f25f694e9e7607fe54 # v3.2.7
@@ -55,6 +59,8 @@ jobs:
 
       - name: Clone repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run Contrast SCA Audit
         uses: Contrast-Security-OSS/contrast-sca-action@97648769191162cb3b6d07f25f694e9e7607fe54 # v3.2.7
         with:
